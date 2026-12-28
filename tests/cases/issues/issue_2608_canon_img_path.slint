@@ -1,0 +1,29 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
+
+//include_path: ../../../demos/printerdemo/ui/images/
+
+export component TestCase inherits Rectangle {
+    in-out property <image> img1: @image-url("cat.jpg");
+    in-out property <image> img2: @image-url("../images/cat.jpg");
+}
+
+/*
+```rust
+let instance = TestCase::new().unwrap();
+
+use slint::private_unstable_api::re_exports::ImageInner;
+
+let img1 = instance.get_img1();
+let img2 = instance.get_img2();
+let img1_inner: &ImageInner = (&img1).into();
+let img2_inner: &ImageInner = (&img2).into();
+
+match (img1_inner, img2_inner) {
+    (ImageInner::Encoded(img1), ImageInner::Encoded(img2)) => {
+        assert_eq!(img1.source(), img2.source())
+    },
+    _ => todo!("adjust this test to new image comparison"),
+}
+```
+*/

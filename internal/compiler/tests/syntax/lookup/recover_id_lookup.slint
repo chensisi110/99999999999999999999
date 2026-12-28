@@ -1,0 +1,50 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
+
+export component Test {
+    property <int> abc;
+    abc := Rectangle {
+        property <float> cde;
+        Rectangle {
+            property <float> abc;
+            cde := Rectangle {
+                y: cde * 1px
+//                 >  <error{Cannot take reference of an element}
+//                 help{Use 'abc.cde' to access the property with the same name}
+//                 >  <suggestion{abc.cde}
+                    + abc * 1px;
+//                    >  <error{Cannot take reference of an element}
+//                    help{Use 'parent.abc' to access the property with the same name}
+//                    >  <suggestion{parent.abc}
+                Rectangle {
+                    width: abc * 1px; // this would try to access the abc property of the un-named element, so no hint
+//                         >  <error{Cannot take reference of an element}
+                }
+            }
+
+            x: cde * 1px
+//             >  <error{Cannot take reference of an element}
+//             help{Use 'abc.cde' to access the property with the same name}
+//             >  <suggestion{abc.cde}
+                + abc * 1px;
+//                >  <error{Cannot take reference of an element}
+//                help{Use 'self.abc' to access the property with the same name}
+//                >  <suggestion{self.abc}
+        }
+        password := TextInput {
+            x: cde * 1px
+//             >  <error{Cannot take reference of an element}
+//             help{Use 'abc.cde' to access the property with the same name}
+//             >  <suggestion{abc.cde}
+                + abc * 1px;
+//                >  <error{Cannot take reference of an element}
+//                help{Use 'root.abc' to access the property with the same name}
+//                >  <suggestion{root.abc}
+            input-type: password;
+//                      >      <error{Cannot take reference of an element}
+//                      help{Did you mean 'InputType.password'?}
+//                      >      <suggestion{InputType.password}
+        }
+    }
+}
+

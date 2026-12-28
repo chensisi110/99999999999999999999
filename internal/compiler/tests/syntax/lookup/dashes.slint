@@ -1,0 +1,54 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
+//edition: 1.18
+
+export Xxx := Rectangle {
+//         ><warning{':=' to declare a component is deprecated. The new syntax declare components with 'component MyComponent {'. Read the documentation for more info}
+
+    my-rect := Rectangle {
+        border-width: 44px;
+    }
+
+    property <length> x1: my-rect.width;
+    property <length> x2: my-rect.width-1px;
+//                                >       <error{Element 'Rectangle' does not have a property 'width-1px'}
+//                                help{Use space before the '-' if you meant a subtraction}
+//                                >       <suggestion{width - 1px}
+    property <length> x3: my_rect.border-width;
+    property <length> x4: my_rect.border_width-1px;
+//                                >              <error{Element 'Rectangle' does not have a property 'border_width-1px'}
+//                                help{Use space before the '-' if you meant a subtraction}
+//                                >              <suggestion{border_width - 1px}
+
+
+    property <{a-b: string, d-c: string, e_f: string, xx: { hello: int, world: int }}> obj: {a_b: "hello", d-c: "world", e-f: "!"};
+
+    property<int> t1: -obj.xx-42;
+//                         >   <error{Cannot access the field 'xx-42'}
+//                         help{Use space before the '-' if you meant a subtraction}
+//                         >   <suggestion{xx - 42}
+
+    property<int> t2: -obj.xx.hello-world;
+//                            >         <error{Cannot access the field 'hello-world'}
+//                            help{Use space before the '-' if you meant a subtraction}
+//                            >         <suggestion{hello - world}
+    property<int> t3: x-4;
+//                    > <error{Unknown unqualified identifier 'x-4'}
+//                    help{Use space before the '-' if you meant a subtraction}
+//                    > <suggestion{x - 4}
+
+    // the following did not mean subtraction:
+    property<int> t4: foo-bar;
+//                    >     <error{Unknown unqualified identifier 'foo-bar'}
+    property<int> t5: x_y;
+//                    > <error{Unknown unqualified identifier 'x_y'}
+    property<int> t6: obj.a-bc;
+//                        >  <error{Cannot access the field 'a-bc'}
+//                        help{Did you mean 'a-b'?}
+//                        >  <suggestion{a-b}
+    property<int> t7: obj.xx.obj-4;
+//                           >   <error{Cannot access the field 'obj-4'}
+
+
+
+}

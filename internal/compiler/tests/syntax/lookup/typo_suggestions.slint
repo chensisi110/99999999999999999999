@@ -1,0 +1,63 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
+
+// cSpell:ignore backgrund blu countr emtpy nmae sometihng widht wrod xyzzy
+
+export component TestCase inherits Rectangle {
+    in property <int> counter;
+    in property <{ name: string, age: int }> person;
+    function do-something() {}
+
+    backgrund: #f00;
+//  >       <error{Unknown property backgrund in Rectangle}
+//  help{Did you mean 'background'?}
+//  >       <suggestion{background}
+    with: 10px;
+//  >  <error{Unknown property with in Rectangle}
+//  help{Did you mean 'width'?}
+//  >  <suggestion{width}
+    Text {
+        text: countr;
+//            >    <error{Unknown unqualified identifier 'countr'}
+//            help{Did you mean 'counter'?}
+//            >    <suggestion{counter}
+        wrap: TextWrap.wrod-wrap;
+//                     >       <error{'wrod-wrap' is not a member of the enum TextWrap}
+//                     help{Did you mean 'word-wrap'?}
+//                     >       <suggestion{word-wrap}
+        color: Colors.blu;
+//                    > <error{'blu' is not a member of the namespace Colors}
+//                    help{Did you mean 'blue'?}
+//                    > <suggestion{blue}
+    }
+    Text {
+        text: person.nmae;
+//                   >  <error{Cannot access the field 'nmae'}
+//                   help{Did you mean 'name'?}
+//                   >  <suggestion{name}
+        width: self.widht;
+//                  >   <error{Element 'Text' does not have a property 'widht'}
+//                  help{Did you mean 'width'?}
+//                  >   <suggestion{width}
+        height: self.Height;
+//                   >    <error{Element 'Text' does not have a property 'Height'}
+//                   help{Did you mean 'height'?}
+//                   >    <suggestion{height}
+        visible: "".is-emtpy;
+//                  >      <error{Cannot access the field 'is-emtpy' of string}
+//                  help{Did you mean 'is-empty'?}
+//                  >      <suggestion{is-empty}
+    }
+    TouchArea {
+        clicked => {
+            root.do-sometihng();
+//               >          <error{Element 'Rectangle' does not have a property 'do-sometihng'}
+//               help{Did you mean 'do-something'?}
+//               >          <suggestion{do-something}
+        }
+    }
+
+    // too far from any name for a hint
+    xyzzy: 1;
+//  >   <error{Unknown property xyzzy in Rectangle}
+}

@@ -1,0 +1,242 @@
+---
+title: Expressions
+description: The expression forms and what they evaluate to.
+SC: true
+---
+
+import SC from '@slint/common-files/src/components/SC.astro';
+import OnlyInSC from '@slint/common-files/src/components/OnlyInSC.astro';
+import NotInSC from '@slint/common-files/src/components/NotInSC.astro';
+
+<OnlyInSC>
+An expression is a color literal, a length literal, an integer literal, an image literal,
+a boolean value, an enumeration value, a struct literal,
+an arithmetic, logical, unary, or conditional expression,
+a property reference, or a field access. \{#sls.expr.forms}
+</OnlyInSC>
+
+An expression produces a value.
+A literal is the simplest form: a number such as `42` or `3.14`, a number with a unit such as `100px` or `250ms`,
+the boolean `true` or `false`, a [string](../../property-types/strings/#string) with `\{ }` interpolation,
+or a [color](#color-literals).
+The other forms are a [reference](#references), an [operator or conditional expression](../operators/),
+a [member access or index](../operators/#member-access-and-indexing), a function or callback call,
+an array or struct literal, and a macro such as `@image-url` or `@tr`.
+
+<SC>
+Parentheses group a nested expression. \{#sls.expr.grouping}
+
+## Color Literals
+
+A color literal consists of `#` followed by 3, 4, 6, or 8 hexadecimal digits:
+`#rgb`, `#rgba`, `#rrggbb`, or `#rrggbbaa`.
+The digits are case-insensitive.
+Any other number of digits is an error. \{#sls.expr.color.forms}
+
+The digits specify the red, green, blue, and alpha channels, in this order.
+When the alpha channel is absent, the color is fully opaque. \{#sls.expr.color.channels}
+
+In the 3- and 4-digit forms, each digit specifies a channel with the digit duplicated:
+`#18f` is the same color as `#1188ff`. \{#sls.expr.color.short-forms}
+
+A color literal evaluates to a value of type `color`. \{#sls.expr.color.type}
+
+## Length Literals
+
+A length literal consists of a number directly followed by a unit, for example `120px`. \{#sls.expr.length.form}
+
+```slint
+export component Example inherits Window {
+    Rectangle {
+        width: 120px;
+        height: 80px;
+        background: #2a6e3f;
+    }
+}
+```
+
+</SC>
+
+<OnlyInSC>
+The number shall be integral: `10.5px` is an error. \{#sls.expr.length.integral}
+
+`px` is the only unit.
+A number literal with another unit is an error. \{#sls.expr.length.px-only}
+</OnlyInSC>
+
+The number may be fractional, as in `10.5px`.
+Length units include `px`, `phx`, `cm`, `mm`, `in`, `pt`, and `rem`.
+
+<SC>
+A length literal evaluates to a value of type `length`. \{#sls.expr.length.type}
+
+## Integer Literals
+
+An integer literal is a whole number written without a unit, for example `42`. \{#sls.expr.int.form}
+
+An integer literal evaluates to a value of type `int`. \{#sls.expr.int.type}
+
+<OnlyInSC>
+A number with a fractional part but no unit is an error. \{#sls.expr.int.fractional}
+</OnlyInSC>
+
+<SC>
+## Image Literals
+
+An image literal consists of `@image-url(`, a string literal in double
+quotes, and `)`. \{#sls.expr.image.form}
+
+```slint
+export component Example inherits Window {
+    in property <image> logo: @image-url("images/logo.png");
+}
+```
+
+The string is the path of an image file: an absolute path, or a path
+resolved relative to the directory of the `.slint` file that contains the
+literal. \{#sls.expr.image.path}
+
+An empty string evaluates to no image. \{#sls.expr.image.empty}
+
+An image literal evaluates to a value of type `image`. \{#sls.expr.image.type}
+</SC>
+
+<NotInSC>
+The path may also name a file on the compiler's include path, and an image
+can also be loaded from a `data:` URI or a URL;
+the [image type](../../property-types/images/) describes these forms and the
+`nine-slice` argument.
+</NotInSC>
+
+<OnlyInSC>
+The file shall exist, and hold a raster image in a format the compiler can
+decode, such as PNG or JPEG.
+An SVG image is an error: it has no pixels to decode until it is
+rendered. \{#sls.expr.image.raster-only}
+
+The string shall be a path: a `data:` URI or a URL is an
+error. \{#sls.expr.image.path-only}
+
+The `nine-slice` argument of full Slint is an
+error. \{#sls.expr.image.no-nine-slice}
+</OnlyInSC>
+
+## References
+
+```slint
+export component Example inherits Window {
+    in property <color> tint;
+    Rectangle {
+        background: root.tint;
+        width: self.height;
+    }
+}
+```
+
+A property reference refers to a property.
+It is a property name, optionally preceded by an element reference and a `.`. \{#sls.expr.ref.form}
+
+The element reference is `self` for the enclosing element, `parent` for its parent,
+`root` for the component's root element, or an element `id`. \{#sls.expr.ref.element}
+
+The predefined names `true` and `false` are references to the two values of type `bool`. \{#sls.expr.bool}
+
+A name without an element reference follows the [lookup rules](../name-resolution/#lookup-rules). \{#sls.expr.ref.lookup}
+
+The name shall refer to a property of the referenced element. \{#sls.expr.ref.target}
+
+When reading, a property reference evaluates to the value of the referenced property,
+and has that property's type. \{#sls.expr.ref.value}
+</SC>
+
+Without an element reference, a name may also resolve to a local variable, a callback, or a function.
+
+A reference may also name an [enumeration](../structs-and-enums/#enums) value or a [global](../globals/)'s property.
+
+## From JSON
+
+`@from-json("file.json")` reads the JSON file at compile time and converts its whole content to the type of the property it's assigned to.
+
+```slint
+export struct Visitors {
+    count: int,
+}
+
+export struct Stats {
+    visitors: Visitors,
+}
+
+export struct Data {
+    greeting: string,
+    stats: Stats,
+    tags: [string],
+}
+
+export component Example {
+    property <[Data]> data: @from-json("snippet-data/data.json");
+}
+```
+
+Select a value inside the file with member access, and an element of a JSON array with an index:
+
+```slint
+export component Example {
+    property <int> count: @from-json("snippet-data/data.json")[0].stats.visitors.count;
+    property <string> first-tag: @from-json("snippet-data/data.json")[0].tags[0];
+}
+```
+
+The index must be an integer literal, such as `[0]`, not an expression or a property.
+
+The file path must be a plain string literal, without any `\{ }` interpolation, since it's resolved at compile time.
+Relative file paths are resolved the same way as `import` paths:
+relative to the `.slint` file that contains the `@from-json(...)` call, then against any configured include paths.
+
+Each member name matches a JSON object key exactly first.
+Otherwise, keys are compared with underscores and dashes treated as equivalent,
+so a JSON file can use whichever convention suits the tool that generated it.
+Member access only reaches keys that are valid Slint identifiers.
+On a JSON value that isn't an object, a member is one of the value's built-in members,
+such as `.length` on an array or `.character-count` on a string.
+
+The JSON value is converted to match the declared type of the property:
+
+| Slint type                                                             | Expected JSON value                                                                                 |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `bool`                                                                 | a boolean                                                                                           |
+| `int`                                                                  | a whole number                                                                                      |
+| `float`, `percent`                                                     | a number                                                                                            |
+| `length`, `physical-length`, `duration`, `angle`, `relative-font-size` | a number, interpreted in the type's default unit (`px`, `phx`, `ms`, `deg`, or `rem`, respectively) |
+| `string`                                                               | a string                                                                                            |
+| `color`                                                                | a string, e.g. `"#ff0000"` or `"red"`                                                               |
+| `brush`                                                                | a color string like `color`                                                                         |
+| `image`                                                                | a string: a path relative to the JSON file, a path in a [library](../../../guide/language/coding/file/#component-libraries) such as `"@mylibrary/logo.png"`, a URL, or a `data:` URI. An empty string is no image |
+| an enum                                                                | a string naming one of its values, optionally prefixed with `"EnumName."`                           |
+| an array `[T]`                                                         | an array, each element converted per `T`'s row                                                      |
+| a struct                                                               | an object; each field is looked up by name and converted per its own type, recursively              |
+
+A JSON object converted to a struct only uses the keys that match a declared field.
+Other keys in that object are ignored.
+A struct field that's absent from the JSON object takes the field's declared default value.
+
+Inside a larger expression, such as an operand of `+` or `>`, or as the model of a `for`, the type comes from the JSON value instead.
+A number is a `float`, an object is an anonymous struct, and an array takes the common type of its elements:
+
+```slint
+export component Example {
+    property <bool> popular: @from-json("snippet-data/data.json")[0].stats.visitors.count > 10;
+    property <int> tag-count: @from-json("snippet-data/data.json")[0].tags.length;
+    VerticalLayout {
+        for entry in @from-json("snippet-data/data.json") : Text {
+            text: entry.greeting;
+        }
+    }
+}
+```
+
+It's an error if the file can't be found, a member doesn't name a key of the JSON object,
+an index is out of range for the JSON array,
+or the JSON value's shape doesn't match the property's type.
+The value is read once, at compile time.
+The Rust and C++ builds track the JSON file, so changing it rebuilds the application.
+`slint-viewer --auto-reload` and an editor's live preview reload when the JSON file changes.

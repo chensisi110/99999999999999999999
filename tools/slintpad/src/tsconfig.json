@@ -1,0 +1,18 @@
+{
+    "extends": "../tsconfig.default.json",
+    "compilerOptions": {
+        "lib": ["dom", "es2021"],
+        "types": ["vite/client"]
+    },
+    "include": [
+        "./*.ts",
+        "../package.json",
+        "../../../editors/grammar/words.json",
+        "./welcome/*.ts"
+    ],
+    "references": [
+        {
+            "path": "worker"
+        }
+    ]
+}

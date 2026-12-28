@@ -1,0 +1,70 @@
+# Copyright © SixtyFPS GmbH <info@slint.dev>
+# SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
+
+packages:
+  - api/node
+  - editors/grammar
+  - editors/vscode
+  - tools/figma-inspector
+  - tools/slintpad
+  - demos/printerdemo/node
+  - demos/home-automation/node
+  - demos/energy-monitor
+  - demos/weather-demo
+  - examples/imagefilter/node
+  - examples/carousel/node
+  - examples/todo/node
+  - examples/todo/node-typescript
+  - examples/dnd-kanban
+  - examples/maps
+  - examples/memory
+  - examples/slide_puzzle
+  - examples/system-tray
+  - examples/virtual_keyboard/node
+  - docs/astro
+  - docs/common
+  - docs/safety
+  - docs/nodejs
+  - docs/python
+  - docs/cpp
+  - ui-libraries/material/docs
+  - ai-plugins/mcp/slint-preview
+
+nodeLinker: hoisted
+savePrefix: ''
+
+# Packages allowed to run install scripts. Everything else is blocked.
+allowBuilds:
+  '@biomejs/biome': true
+  esbuild: true
+  sharp: true
+  skia-canvas: true
+  workerd: true
+
+overrides:
+  # Astro's checker requires runtime 1.x to match its core dependency.
+  '@napi-rs/wasm-runtime@1.2.4>@emnapi/runtime': 1.11.3
+
+catalog:
+  '@astro-community/astro-embed-youtube': 0.5.10
+  '@astrojs/check': 0.9.12
+  '@astrojs/starlight': 0.43.4
+  '@biomejs/biome': 2.6.12
+  '@expressive-code/plugin-line-numbers': 0.44.4
+  '@pagefind/default-ui': 1.6.0
+  '@playwright/test': 1.66.1
+  '@vitest/browser-playwright': 5.1.2
+  '@types/node': 24.12.0
+  astro: 7.5.3
+  cspell: 10.7.0
+  playwright: 1.66.1
+  playwright-ctrf-json-reporter: 0.4.0
+  rehype-external-links: 3.0.0
+  sharp: 0.35.6
+  starlight-links-validator: 0.27.2
+  remark-parse: 11.0.0
+  typescript: 6.0.3
+  unified: 11.0.5
+  unist-util-visit: 5.2.0
+  vite: 8.4.6
+  vitest: 5.1.2

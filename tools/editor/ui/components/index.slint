@@ -1,0 +1,213 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
+
+import { ButtonBase } from "../../../headless/headless.slint";
+import { Icons } from "../icons/index.slint";
+import { Style, Metrics, Colors, Typography, Motion, SidebarToggleStyle } from "../style.slint";
+export { Button } from "button.slint";
+export { CanvasValueTooltip } from "canvas-value-tooltip.slint";
+export { Dial } from "dial.slint";
+export { EditorTooltip, TooltipOverlay } from "editor-tooltip.slint";
+export { EditorGrid } from "editor-grid.slint";
+export { EditorInput } from "editor-input.slint";
+export { ElementNameLabel } from "element-name-label.slint";
+export { EditorScrollIndicators, EditorScrollView } from "editor-scroll-view.slint";
+export { ErrorNotice } from "error-notice.slint";
+export { FloatingSurface } from "floating-surface.slint";
+export { InputSurface } from "input-surface.slint";
+export { BodyLabel, MutedLabel } from "labels.slint";
+export { SegmentedControl } from "segmented-control.slint";
+export { SidebarNotice } from "sidebar-notice.slint";
+export { Switch } from "switch.slint";
+export { UnderlineTabs } from "underline-tabs.slint";
+export { ShellTitleBar } from "title-bar.slint";
+import { EditorInput } from "editor-input.slint";
+
+export component EdgeDivider inherits Rectangle {
+    width: Metrics.border-width;
+    background: Colors.border;
+}
+
+component ResizeDivider inherits FocusScope {
+    in property <bool> vertical: false;
+    in property <bool> reversed: false;
+    in property <bool> resize-enabled: true;
+    in property <string> resize-label;
+    in property <color> line-color: Colors.border;
+    in property <length> value: Style.panes.minimum;
+    in property <length> value-minimum: Style.panes.minimum;
+    in property <length> value-maximum: Style.panes.minimum;
+    in property <length> value-step: 8px;
+    in property <length> preferred-value: root.value;
+    in property <length> preferred-maximum: root.value-maximum;
+    callback drag-started();
+    callback dragged(length);
+    callback drag-finished(length);
+    callback value-set(length);
+    callback reset-requested();
+
+    accessible-role: AccessibleRole.slider;
+    accessible-orientation: root.vertical ? Orientation.horizontal : Orientation.vertical;
+    accessible-label: root.resize-label;
+    accessible-description: root.vertical
+        ? @tr("Pane width. Left and right arrow keys adjust by {} px; Home and End clamp; Ctrl+Home or double-click resets.", root.value-step / 1px)
+        : @tr("Pane height. Up and down arrow keys adjust by {} px; Home and End clamp; Ctrl+Home or double-click resets.", root.value-step / 1px);
+    accessible-value: "\{(root.value / 1px).round()} px";
+    accessible-value-minimum: root.value-minimum / 1px;
+    accessible-value-maximum: root.value-maximum / 1px;
+    accessible-value-step: root.value-step / 1px;
+    accessible-action-increment => {
+        root.value-set(min(root.preferred-value + root.value-step, root.preferred-maximum));
+    }
+    accessible-action-decrement => {
+        root.value-set(max(root.preferred-value - root.value-step, root.value-minimum));
+    }
+    key-pressed(event) => {
+        if event.modifiers.control && event.text == Key.Home {
+            root.reset-requested();
+            return accept;
+        }
+        if (!root.vertical && event.text == Key.UpArrow)
+            || (root.vertical && event.text == (root.reversed ? Key.LeftArrow : Key.RightArrow)) {
+            root.accessible-action-increment();
+            return accept;
+        }
+        if (!root.vertical && event.text == Key.DownArrow)
+            || (root.vertical && event.text == (root.reversed ? Key.RightArrow : Key.LeftArrow)) {
+            root.accessible-action-decrement();
+            return accept;
+        }
+        if event.text == Key.Home {
+            root.value-set(root.value-minimum);
+            return accept;
+        }
+        if event.text == Key.End {
+            root.value-set(root.preferred-maximum);
+            return accept;
+        }
+        return reject;
+    }
+
+    accessible-action-set-value(value) => {
+        if value.is-float() {
+            root.value-set(value.to-float().clamp(
+                root.value-minimum / 1px,
+                root.preferred-maximum / 1px,
+            ) * 1px);
+        }
+    }
+
+    Rectangle {
+        x: root.vertical && !root.reversed ? parent.width - self.width : 0px;
+        width: root.vertical ? Style.panes.splitter-size : parent.width;
+        height: root.vertical ? parent.height : Style.panes.splitter-size;
+        border-width: root.has-focus ? Metrics.border-width : 0px;
+        border-color: Colors.focus;
+        background: touch.has-hover || touch.pressed
+            ? Colors.focus-background
+            : transparent;
+    }
+
+    Rectangle {
+        visible: !root.vertical || touch.has-hover || touch.pressed || root.has-focus;
+        x: root.vertical && !root.reversed ? parent.width - self.width : 0px;
+        y: root.vertical ? 0px : (Style.panes.splitter-size - self.height) / 2;
+        width: root.vertical ? Metrics.border-width : parent.width;
+        height: root.vertical ? parent.height : Metrics.border-width;
+        background: root.line-color;
+    }
+
+    touch := TouchArea {
+        x: root.vertical && root.reversed ? parent.width - self.width : 0px;
+        width: root.vertical ? Style.panes.resize-hit-size : parent.width;
+        height: root.vertical ? parent.height : Style.panes.resize-hit-size;
+        enabled: root.resize-enabled || self.pressed;
+        mouse-cursor: root.vertical ? ew-resize : ns-resize;
+        private property <length> press-position;
+        private property <length> drag-delta;
+        private property <length> pointer-position: root.vertical
+            ? self.absolute-position.x + self.mouse-x
+            : self.absolute-position.y + self.mouse-y;
+
+        changed pressed => {
+            if self.pressed {
+                root.focus();
+                self.press-position = self.pointer-position;
+                self.drag-delta = 0px;
+                root.drag-started();
+            } else {
+                root.drag-finished(self.drag-delta);
+                root.clear-focus();
+            }
+        }
+
+        moved => {
+            if self.pressed {
+                self.drag-delta = self.pointer-position - self.press-position;
+                root.dragged(self.drag-delta);
+            }
+        }
+
+        double-clicked => {
+            self.drag-delta = 0px;
+            root.reset-requested();
+        }
+
+    }
+}
+
+export component HorizontalResizeDivider inherits ResizeDivider {
+    height: Style.panes.resize-hit-size;
+    z: 1;
+}
+
+export component VerticalResizeDivider inherits ResizeDivider {
+    vertical: true;
+    width: Style.panes.splitter-size;
+}
+
+export component SectionTitle inherits Text {
+    in property <string> label;
+    text: label;
+    color: Colors.muted;
+    font-size: Typography.caption.size;
+    font-weight: FontWeight.bold;
+}
+
+export component PrimerTextInput inherits EditorInput {
+    in-out property <string> text;
+    in property <string> leading-text;
+    value: root.text;
+    input-type: InputType.search;
+    edit-input(value) => { root.text = value; }
+    accepted(value) => { root.edit-input(value); return true; }
+
+    if root.leading-text != "": Text {
+        text: root.leading-text;
+        color: root.style.appearance.muted;
+        font-size: root.style.text.size;
+        vertical-alignment: center;
+    }
+}
+
+export component SidebarToggleButton inherits ButtonBase {
+    in property <SidebarToggleStyle> style: Style.sidebar-toggle;
+    in property <bool> active: false;
+    width: root.style.width;
+    height: root.style.height;
+
+    background << Rectangle {
+        border-radius: root.style.radius;
+        border-width: root.focus-visible ? Metrics.focus-width : Metrics.border-width;
+        border-color: root.focus-visible ? Colors.focus : root.active ? root.style.selected.border : root.style.normal.border;
+        background: root.active ? root.style.selected.background : root.hovered ? root.style.hover.background : root.style.normal.background;
+        animate background, border-color { duration: Motion.fast; }
+    }
+
+    content << Image {
+        width: Metrics.icon-large;
+        height: Metrics.icon-medium;
+        source: Icons.sidebar-toggle;
+        colorize: root.active ? root.style.selected.border : root.style.normal.foreground;
+    }
+}

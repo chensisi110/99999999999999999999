@@ -1,0 +1,19 @@
+Slint local trim (Windows-oriented), 2026-12-28
+
+Deleted:
+- internal/backends/linuxkms  (Linux KMS/DRM backend)
+- internal/backends/winit/ios, ios.rs, macos.rs
+- internal/backends/winit/xdg_desktop_settings.rs (Linux desktop settings)
+- docs .../desktop/linux, macos
+- tools/editor/packaging/linux, macos
+- examples/todo/cpp/ios
+- .github/actions/install-linux-dependencies
+- docker/
+
+Patched Cargo.toml files to remove linuxkms workspace member/deps/features.
+Patched internal/backends/winit/lib.rs to drop ios/macos/xdg mods.
+
+Keep for Windows C++ desktop: winit, renderers, api/cpp, core, compiler.
+Not removed: android-activity, wasm, esp/stm32 MCU demos (say if you want those gone too).
+
+Cloud build tip: disable backend-linuxkms features (already removed); use MSVC + winit.

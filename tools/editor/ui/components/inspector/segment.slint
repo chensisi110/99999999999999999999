@@ -1,0 +1,49 @@
+// Copyright © SixtyFPS GmbH <info@slint.dev>
+// SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-Slint-Royalty-free-2.0 OR LicenseRef-Slint-Software-4.0
+
+import { ButtonBase } from "../../../../headless/headless.slint";
+import { Style, Metrics, SegmentStyle } from "../../style.slint";
+import { InspectorSegmentIcon } from "segment-icon.slint";
+
+export component InspectorSegment inherits ButtonBase {
+    in property <SegmentStyle> style: Style.segment;
+    in property <string> kind;
+    in property <int> index;
+    in property <bool> selected;
+    in property <string> label: @tr("{} option {}", root.kind, root.index + 1);
+    height: root.style.height;
+    horizontal-stretch: 1;
+    text: root.label;
+    checked: root.selected;
+    focus-on-click: true;
+
+    background << Rectangle {
+        background: root.selected ? root.style.selected-surface : root.hovered || root.has-focus ? root.style.hover : transparent;
+        border-radius: root.style.radius;
+        border-width: root.has-focus ? Metrics.focus-width : root.selected ? Metrics.border-width : 0px;
+        border-color: root.has-focus ? root.style.focus-border : root.style.border;
+    }
+
+    content << Rectangle {
+        if root.kind == "text" && root.icon.width == 0: Text {
+            text: root.label;
+            color: root.style.foreground;
+            font-size: root.style.text.size;
+            font-weight: root.style.text.weight;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+        }
+        if root.icon.width > 0: Image {
+            width: root.style.text.size;
+            height: root.style.text.size;
+            source: root.icon;
+            colorize: root.style.foreground;
+        }
+        if root.kind != "text" && root.icon.width == 0: InspectorSegmentIcon {
+            style: root.style;
+            kind: root.kind;
+            index: root.index;
+            selected: root.selected;
+        }
+    }
+}
