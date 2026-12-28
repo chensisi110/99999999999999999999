@@ -28,6 +28,7 @@ default = ["backend-default", "renderer-femtovg", "renderer-software", "accessib
 ## Newer patch version may put current functionality behind a new feature
 ## that would be enabled by default only if this feature was added
 "compat-1-18" = ["std"]
+"compat-1-2" = ["compat-1-18"]
 "compat-1-0" = ["compat-1-2"]
 
 ## Enable the `SystemTrayIcon` element (pulls `ksni` on Linux/BSD); on by

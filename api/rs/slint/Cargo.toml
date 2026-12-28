@@ -36,6 +36,7 @@ default = [
 ## that would be enabled by default only if this feature was added.
 ## [More info in this blog post](https://slint.dev/blog/rust-adding-default-cargo-feature.html)
 "compat-1-18" = []
+"compat-1-2" = ["compat-1-18"]
 "compat-1-0" = ["compat-1-2", "renderer-software"]
 
 ## Enable use of the Rust standard library.
@@ -234,16 +235,7 @@ renderer-software = ["i-slint-backend-selector/renderer-software", "dep:i-slint-
 ## [`BackendSelector::renderer_name()`](crate::BackendSelector::renderer_name()).
 renderer-vello = ["i-slint-backend-selector/renderer-vello", "std"]
 
-## KMS with Vulkan or EGL on Linux is used to render the application in full screen mode, without any
-## windowing system.
-##
-## With `compat-1-2` this implies libseat and libinput support. With `compat-1-18` or newer it is
-
-
-
-## but no libseat.
-
-## drm-lease-manager. Enables the backend on its own.
+# LinuxKMS backend features removed in this Windows-oriented trim.
 
 ## Use the backend based on the [android-activity](https://docs.rs/android-activity) crate. (Using it's native activity feature)
 backend-android-activity-06 = [

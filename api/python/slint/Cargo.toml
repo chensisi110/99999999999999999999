@@ -25,7 +25,7 @@ backend-qt = ["slint-interpreter/backend-qt"]
 backend-winit = ["slint-interpreter/backend-winit"]
 backend-winit-x11 = ["slint-interpreter/backend-winit-x11"]
 backend-winit-wayland = ["slint-interpreter/backend-winit-wayland"]
-]
+default = ["backend-winit", "renderer-femtovg", "renderer-skia", "accessibility"]
 backend-testing = ["i-slint-backend-selector/backend-testing", "dep:i-slint-backend-testing"]
 
 # The features below are additive and binary-compatible with the default build:
@@ -61,8 +61,6 @@ pyo3 = { version = "=0.29.0", features = ["extension-module", "indexmap", "chron
 indexmap = { version = "2.1.0" }
 chrono = "0.4"
 smol = { version = "2.0.0" }
-
-[target.'cfg(target_os = "linux")'.dependencies]
 
 [build-dependencies]
 i-slint-common = { workspace = true }
