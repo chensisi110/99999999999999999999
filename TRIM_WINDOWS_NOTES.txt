@@ -1,21 +1,18 @@
-Slint local trim + slim switches (2026-12-28)
+Slint Windows slim trim notes
 
 == Auto CI ==
-Push/PR/schedule auto triggers disabled for this fork.
-Use Actions -> "Build Windows Slim C++" -> Run workflow (manual).
+Manual only: Actions -> "Build Windows Slim C++" -> Run workflow
 
-== Source deleted (Linux/Apple oriented) ==
-- internal/backends/linuxkms
-- winit ios/macos/xdg_desktop_settings
-- docs linux/macos, packaging linux/macos, todo ios, docker, linux deps action
-- Cargo.toml linuxkms refs stripped
+== CMake preset windows-slim ==
+OFF: interpreter, live-preview, qt, linuxkms, software, skia, tray, testing, accessibility
+ON: winit + femtovg
 
-== Slim feature switches (CMake preset: windows-slim) ==
-ON : BACKEND_WINIT, RENDERER_FEMTOVG
-OFF: INTERPRETER, LIVE_PREVIEW, BACKEND_QT, BACKEND_LINUXKMS,
-     RENDERER_SOFTWARE, RENDERER_SKIA, SYSTEM_TRAY, TESTING, ACCESSIBILITY,
-     SLINT_BUILD_TESTING, SLINT_BUILD_EXAMPLES
+== Extra cuts (this commit) ==
+- api/cpp std: removed image-decoders, svg, image-default-formats, android-activity feature
+- winit: no longer forces core image-decoders/svg
+- selector: removed muda (no native MenuBar)
+- left alone: x11/wayland features (no Win size win)
 
-Local:
-  cmake --preset windows-slim
-  cmake --build --preset windows-slim
+== Tradeoffs ==
+- Extra image formats (WebP/GIF/TIFF...) and SVG decode gone; keep UI simple or use RGBA buffers
+- Native system menus unavailable

@@ -137,8 +137,8 @@ glutin-winit = { workspace = true, optional = true, default-features = false, fe
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 accesskit = { version = "0.25", optional = true }
 # accesskit_winit = { version = "0.34", optional = true, default-features = false, features = ["accesskit_unix", "async-io", "rwh_06"] }
-# The browser decodes images on the web; decode with the image and resvg crates elsewhere.
-i-slint-core = { workspace = true, features = ["image-decoders", "svg"] }
+# Windows slim trim: do not force image-decoders/svg into core.
+i-slint-core = { workspace = true }
 # For encoding drag-and-drop image payloads
 image = { workspace = true }
 # For the file URIs of drag-and-drop file payloads
