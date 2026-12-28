@@ -7,12 +7,7 @@
 name: Crater
 
 on:
-    workflow_dispatch:
-    schedule:
-        # Saturday 0:17 UTC = ~1:00-2:00 CET, before the nightly snapshot and while
-        # no pull request competes for the organization's concurrent job limit
-        - cron: "17 0 * * 6"
-
+  workflow_dispatch:
 jobs:
     # The crater matrix is split across two jobs (crater and crater_subpath) because GitHub
     # limits a matrix to 256 jobs; the combined project list exceeds that. crater builds the

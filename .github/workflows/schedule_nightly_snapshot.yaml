@@ -6,9 +6,7 @@
 name: Schedule Nightly snapshot
 
 on:
-  schedule:
-    - cron: "18 2 * * *"
-
+  workflow_dispatch:
 jobs:
   trigger:
     if: github.repository == 'slint-ui/slint'

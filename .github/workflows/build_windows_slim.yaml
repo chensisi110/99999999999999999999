@@ -1,0 +1,44 @@
+name: Build Windows Slim C++
+
+# Manual only — will not run on push.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Ninja
+        uses: seanmiddleditch/gha-setup-ninja@master
+
+      - name: Configure slim Slint (MSVC)
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake --preset windows-slim
+
+      - name: Build
+        shell: cmd
+        run: |
+          call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat"
+          cmake --build --preset windows-slim
+
+      - name: Upload slint_cpp.dll
+        uses: actions/upload-artifact@v4
+        with:
+          name: slint-windows-slim
+          path: |
+            build-windows-slim/**/slint_cpp.dll
+            build-windows-slim/**/slint_cpp.lib
+            build-windows-slim/**/slint_cpp.dll.lib
+            build-windows-slim/generated_include/**
+          if-no-files-found: warn

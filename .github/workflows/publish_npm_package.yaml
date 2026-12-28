@@ -4,22 +4,7 @@
 name: Publish npm package to npm registry
 
 on:
-    workflow_dispatch:
-        inputs:
-            private:
-                type: boolean
-                default: true
-                required: false
-                description: "Private build? True means artifacts are only built. False means the package will be published to the NPM registry"
-            release:
-                type: boolean
-                default: false
-                required: false
-                description: "Release? Enable options for building binaries for a release (i.e. apply a nightly tag, nightly version)"
-
-    schedule:
-        - cron: "0 5 * * *"
-
+  workflow_dispatch:
 permissions:
     contents: read
 

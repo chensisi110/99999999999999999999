@@ -49,6 +49,28 @@
             "inherits": [
                 "base"
             ]
+        },
+        {
+            "name": "windows-slim",
+            "displayName": "Windows slim C++ runtime (manual cloud build)",
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build-windows-slim",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "SLINT_BUILD_TESTING": "OFF",
+                "SLINT_BUILD_EXAMPLES": "OFF",
+                "SLINT_FEATURE_INTERPRETER": "OFF",
+                "SLINT_FEATURE_LIVE_PREVIEW": "OFF",
+                "SLINT_FEATURE_BACKEND_QT": "OFF",
+                "SLINT_FEATURE_BACKEND_LINUXKMS": "OFF",
+                "SLINT_FEATURE_BACKEND_WINIT": "ON",
+                "SLINT_FEATURE_RENDERER_FEMTOVG": "ON",
+                "SLINT_FEATURE_RENDERER_SOFTWARE": "OFF",
+                "SLINT_FEATURE_RENDERER_SKIA": "OFF",
+                "SLINT_FEATURE_SYSTEM_TRAY": "OFF",
+                "SLINT_FEATURE_TESTING": "OFF",
+                "SLINT_FEATURE_ACCESSIBILITY": "OFF"
+            }
         }
     ],
     "buildPresets": [
@@ -63,6 +85,10 @@
         {
             "name": "release",
             "configurePreset": "release"
+        },
+        {
+            "name": "windows-slim",
+            "configurePreset": "windows-slim"
         }
     ]
 }

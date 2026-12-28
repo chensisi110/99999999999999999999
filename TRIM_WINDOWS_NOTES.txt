@@ -1,19 +1,21 @@
-Slint local trim (Windows-oriented), 2026-12-28
+Slint local trim + slim switches (2026-12-28)
 
-Deleted:
-- internal/backends/linuxkms  (Linux KMS/DRM backend)
-- internal/backends/winit/ios, ios.rs, macos.rs
-- internal/backends/winit/xdg_desktop_settings.rs (Linux desktop settings)
-- docs .../desktop/linux, macos
-- tools/editor/packaging/linux, macos
-- examples/todo/cpp/ios
-- .github/actions/install-linux-dependencies
-- docker/
+== Auto CI ==
+Push/PR/schedule auto triggers disabled for this fork.
+Use Actions -> "Build Windows Slim C++" -> Run workflow (manual).
 
-Patched Cargo.toml files to remove linuxkms workspace member/deps/features.
-Patched internal/backends/winit/lib.rs to drop ios/macos/xdg mods.
+== Source deleted (Linux/Apple oriented) ==
+- internal/backends/linuxkms
+- winit ios/macos/xdg_desktop_settings
+- docs linux/macos, packaging linux/macos, todo ios, docker, linux deps action
+- Cargo.toml linuxkms refs stripped
 
-Keep for Windows C++ desktop: winit, renderers, api/cpp, core, compiler.
-Not removed: android-activity, wasm, esp/stm32 MCU demos (say if you want those gone too).
+== Slim feature switches (CMake preset: windows-slim) ==
+ON : BACKEND_WINIT, RENDERER_FEMTOVG
+OFF: INTERPRETER, LIVE_PREVIEW, BACKEND_QT, BACKEND_LINUXKMS,
+     RENDERER_SOFTWARE, RENDERER_SKIA, SYSTEM_TRAY, TESTING, ACCESSIBILITY,
+     SLINT_BUILD_TESTING, SLINT_BUILD_EXAMPLES
 
-Cloud build tip: disable backend-linuxkms features (already removed); use MSVC + winit.
+Local:
+  cmake --preset windows-slim
+  cmake --build --preset windows-slim

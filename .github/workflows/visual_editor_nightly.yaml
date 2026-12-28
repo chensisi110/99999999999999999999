@@ -14,28 +14,7 @@ name: Visual Editor nightly
 run-name: Visual Editor ${{ inputs.channel || 'nightly' }}
 
 on:
-  schedule:
-    - cron: "40 3 * * *"
   workflow_dispatch:
-    inputs:
-      channel:
-        description: "Publishing prefix under visual-editor.slint.dev"
-        required: false
-        default: nightly
-        type: choice
-        options:
-          - nightly
-          - beta
-      submit-windows:
-        # macOS and Linux overwrite objects in a bucket and can be re-run
-        # freely. A Store submission consumes the version it carries for good,
-        # so it is opt-in for anyone dispatching this by hand. The bundle is
-        # built either way, so a manual run still says whether it packages.
-        description: "Submit the Windows build to the Store listing of the channel as well as packaging it"
-        required: false
-        default: false
-        type: boolean
-
 permissions:
   contents: read
 

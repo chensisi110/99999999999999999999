@@ -7,10 +7,7 @@
 name: Legal Texts
 
 on:
-  pull_request:
-    paths:
-      - "LICENSES/LicenseRef-Slint-*.md"
-      - ".github/workflows/legal_texts.yaml"
+  workflow_dispatch:
 
 permissions:
   contents: read

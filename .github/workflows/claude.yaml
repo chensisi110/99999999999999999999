@@ -7,14 +7,7 @@ name: Claude Code
 # secrets and the write token it needs. The two review events get neither, so
 # '@claude' there has to go in a plain comment rather than a review.
 on:
-  issue_comment:
-    types: [created]
-  pull_request_review_comment:
-    types: [created]
-  pull_request_review:
-    types: [submitted]
-  issues:
-    types: [opened]
+  workflow_dispatch:
 
 # One Claude run at a time per issue/PR. Later triggers wait rather than
 # piling up parallel runs against the same budget.
